@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Qwen Sohbet</title>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; }
+    #chat { height: 60vh; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; background: #f9f9f9; }
+    .user, .ai { display: block; margin: 5px 0; padding: 8px 12px; border-radius: 12px; max-width: 80%; }
+    .user { background: #DCF8C6; margin-left: auto; }
+    .ai { background: white; }
+    input, button { padding: 10px; width: 80%; }
+    #input-area { display: flex; gap: 5px; }
+  </style>
+</head>
+<body>
+  <h2>💬 Qwen AI ile Sohbet</h2>
+  <div id="chat"></div>
+  <div id="input-area">
+    <input type="text" id="mesaj" placeholder="Bir şey sor..." onkeyup="enterBas(event)">
+    <button onclick="gonder()">Gönder</button>
+  </div>
+
+  <script>
+    function gonder() {
+      const input = document.getElementById("mesaj");
+      const soru = input.value.trim();
+      if (!soru) return;
+
+      ekranaYaz(soru, "user");
+      
+      fetch("https://qwen-proxy.vercel.app/api/qwen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: soru })
+      })
+      .then(response => response.json())
+      .then(veri => ekranaYaz(veri.text, "ai"))
+      .catch(hata => ekranaYaz("Hata: " + hata.message, "ai"));
+
+      input.value = "";
+    }
+
+    function enterBas(event) {
+      if (event.key === "Enter") gonder();
+    }
+
+    function ekranaYaz(yazi, kim) {
+      const div = document.createElement("div");
+      div.className = kim;
+      div.innerText = yazi;
+      document.getElementById("chat").appendChild(div);
+      document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+    }
+
+    ekranaYaz("Merhaba! Size nasıl yardımcı olabilirim?", "ai");
+  </script>
+</body>
+</html>
